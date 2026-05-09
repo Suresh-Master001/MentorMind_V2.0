@@ -17,23 +17,78 @@ const projectSchema = new mongoose.Schema({
     enum: ['On Track', 'At Risk', 'Completed', 'Delayed', 'Not Started'],
     default: 'Not Started'
   },
+  priority: {
+    type: String,
+    enum: ['Low', 'Medium', 'High', 'Urgent'],
+    default: 'Medium'
+  },
+  category: {
+    type: String,
+    enum: ['Web Development', 'Mobile App', 'UI/UX Design', 'Marketing', 'Data Science', 'Other'],
+    default: 'Other'
+  },
   progress: {
     type: Number,
     min: [0, 'Progress cannot be less than 0'],
     max: [100, 'Progress cannot be more than 100'],
     default: 0
   },
+  startDate: {
+    type: Date,
+    default: Date.now
+  },
   dueDate: {
     type: Date,
     required: [true, 'Please provide a due date']
   },
-  createdAt: {
-    type: Date,
-    default: Date.now
+  tags: [{
+    type: String,
+    trim: true
+  }],
+  documents: [{
+    name: String,
+    url: String,
+    uploadedAt: {
+      type: Date,
+      default: Date.now
+    }
+  }],
+  company: {
+    type: String,
+    required: [true, 'Project must belong to a company']
   },
+  requiredRoles: [{
+    role: {
+      type: String,
+      required: true
+    },
+    count: {
+      type: Number,
+      required: true,
+      default: 1
+    },
+    description: {
+      type: String,
+      default: ''
+    }
+  }],
   team: [{
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'User'
+    user: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User'
+    },
+    role: String,
+    assessmentStatus: {
+      type: String,
+      enum: ['Pending', 'Completed', 'Failed'],
+      default: 'Pending'
+    },
+    assessmentScore: {
+      type: Number,
+      default: 0
+    },
+    location: String,
+    deadline: Date
   }],
   owner: {
     type: mongoose.Schema.Types.ObjectId,

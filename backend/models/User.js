@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
+import { generateEmployeeId } from '../utils/idGenerator.js';
 
 const userSchema = new mongoose.Schema({
   name: {
@@ -23,14 +24,18 @@ const userSchema = new mongoose.Schema({
   },
   employeeId: {
     type: String,
-    required: [true, 'Please provide an employee ID'],
-    unique: true
+    unique: true,
+    sparse: true
   },
   role: {
     type: String,
-    enum: ['Project Manager', 'Senior Developer', 'Backend Developer', 'Frontend Developer', 'UI/UX Designer', 'DevOps Engineer', 'QA Engineer', 'Data Analyst', 'Product Owner', 'Security Engineer'],
-    default: 'Developer'
+    enum: ['Admin', 'Team Lead', 'Project Manager', 'Senior Developer', 'Backend Developer', 'Frontend Developer', 'UI/UX Designer', 'DevOps Engineer', 'QA Engineer', 'Data Analyst', 'Product Owner', 'Security Engineer', 'Employee', 'Developer'],
+    default: 'Employee'
   },
+  skills: [{
+    type: String,
+    trim: true
+  }],
   isAdmin: {
     type: Boolean,
     default: false
@@ -51,16 +56,45 @@ const userSchema = new mongoose.Schema({
     type: String,
     default: ''
   },
+  experienceLevel: {
+    type: Number,
+    default: 1,
+    min: 1,
+    max: 10
+  },
+  currentWorkload: {
+    type: Number,
+    default: 0,
+    min: 0
+  },
+  availability: {
+    type: Boolean,
+    default: true
+  },
   joinedAt: {
     type: Date,
     default: Date.now
+  },
+  resumeUrl: {
+    type: String,
+    default: ''
   }
 }, {
   timestamps: true
 });
 
-// Hash password before saving
+// Generate employeeId and hash password before saving
 userSchema.pre('save', async function(next) {
+  // Generate employeeId if not present
+  if (!this.employeeId && this.company) {
+    this.employeeId = generateEmployeeId(this.company);
+    console.log(`[DEBUG] Generated new employeeId: ${this.employeeId} for company: ${this.company}`);
+  } else if (!this.employeeId) {
+    // Fallback if company is not provided (though it should be)
+    this.employeeId = generateEmployeeId('MM');
+    console.log(`[DEBUG] Generated fallback employeeId: ${this.employeeId}`);
+  }
+
   if (!this.isModified('password')) {
     next();
   }

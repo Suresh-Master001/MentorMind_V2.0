@@ -13,8 +13,12 @@ const taskSchema = new mongoose.Schema({
   },
   status: {
     type: String,
-    enum: ['todo', 'in_progress', 'review', 'done'],
-    default: 'todo'
+    enum: ['Awaiting-Confirmation', 'In-Progress', 'Completed', 'Pending', 'Under-Review', 'Rework-Required'],
+    default: 'Awaiting-Confirmation'
+  },
+  confirmedByMember: {
+    type: Boolean,
+    default: false
   },
   priority: {
     type: String,
@@ -23,6 +27,36 @@ const taskSchema = new mongoose.Schema({
   },
   dueDate: {
     type: Date
+  },
+  requiredSkills: [{
+    type: String,
+    trim: true
+  }],
+  autoAssignReasoning: {
+    type: String,
+    default: ''
+  },
+  submission: {
+    description: String,
+    fileUrl: String,
+    fileName: String,
+    fileType: String,
+    submittedAt: Date
+  },
+  aiEvaluation: {
+    feedback: String,
+    confidence: Number,
+    score: Number,
+    evaluatedAt: Date
+  },
+  aiScore: {
+    type: Number,
+    default: 0
+  },
+  validationStatus: {
+    type: String,
+    enum: ['none', 'pending', 'approved', 'rejected'],
+    default: 'none'
   },
   project: {
     type: mongoose.Schema.Types.ObjectId,
